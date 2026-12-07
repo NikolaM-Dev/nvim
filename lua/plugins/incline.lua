@@ -3,7 +3,7 @@
 return {
 	'b0o/incline.nvim',
 	desc = '🎈 Floating statuslines for Neovim',
-	enabled = true,
+	enabled = false,
 	event = 'VeryLazy',
 
 	keys = {
