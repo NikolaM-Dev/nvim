@@ -21,6 +21,7 @@ return {
 	},
 
 	opts = {
+		line_width = 70, -- width of the lines
 		lines = {
 			line = '-',
 			line_start = '-',
