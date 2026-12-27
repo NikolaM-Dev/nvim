@@ -13,7 +13,7 @@ function M.trim(payload)
 end
 
 ---Check whether a value is nil, empty, or only whitespace.
----@param payload? string
+---@param payload string|nil
 ---@return boolean
 function M.is_empty(payload)
 	if payload == nil then
@@ -24,18 +24,30 @@ function M.is_empty(payload)
 	return payload:match('%S') == nil
 end
 
+---Capitalize the first character of a trimmed string.
+---@param payload string|nil
+---@return string
+function M.capitalize(payload)
+	payload = M.trim(payload)
+	if M.is_empty(payload) then
+		return ''
+	end
+
+	return payload:sub(1, 1):upper() .. payload:sub(2)
+end
+
 ---Change the case of the payload into Title Case using the selected style
 ---@param payload string|nil
 ---@param style? 'new_york_times' | 'default'
 ---@return string
 function M.title_case(payload, style)
+	payload = M.trim(payload)
 	if M.is_empty(payload) then
 		return ''
 	end
 
 	---Change special characters by standard ones
 	---@cast payload string
-	payload = M.trim(payload)
 	payload:gsub('‘', '\''):gsub('’', '\''):gsub('“', '"'):gsub('”', '"')
 
 	local STYLES = {
@@ -93,6 +105,8 @@ function M.title_case(payload, style)
 			local formatted
 			if special_words[core] then
 				formatted = special_words[core]
+			elseif word == 'in' and words[i + 1] == 'progress' then
+				formatted = M.capitalize(core)
 			elseif i == 1 or i == #words then
 				formatted = M.capitalize(core)
 			elseif selected_style[core] then

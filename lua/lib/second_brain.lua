@@ -1,6 +1,8 @@
 ---@class nkl.lib.second_brain
 local M = {}
 
+local logger = require('lib.logger'):new('Second Brain Lib')
+
 ---Resolve the `SECOND_BRAIN_PATH/src` path from the environment.
 ---Returns `nil` when the environment variable is not set.
 ---@return string|nil
@@ -36,7 +38,7 @@ end
 function M.create_format_headings_autocmd()
 	vim.api.nvim_create_autocmd('BufWritePre', {
 		desc = '󰁨  Format Markdown headings to title-case',
-		group = nkl.augroup('format_markdown_headings_to_title_case'),
+		group = nkl.conf.augroup('format_markdown_headings_to_title_case'),
 		pattern = '*.md',
 
 		callback = function()
@@ -48,6 +50,9 @@ function M.create_format_headings_autocmd()
 			local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
 
 			for i, line in ipairs(lines) do
+				lines[i] = line:gsub(' ', ' '):gsub('‘', '\''):gsub('’', '\''):gsub('“', '"'):gsub('”', '"')
+				-- :gsub('...', '…')
+
 				if line:match('^#+%s') then
 					local hashes, title = line:match('^(#+)%s*(.*)$')
 					if title and title ~= '' then
@@ -210,12 +215,17 @@ function M.rename_note()
 		return
 	end
 
+	---@param title string
+	local function wikilink_format(title)
+		return string.format('[[%s]]', title)
+	end
+
 	-- update references
 	local cmd = string.format(
-		' rg -lF --hidden --no-ignore-vcs %q | xargs -d "\n" sd %q %q',
-		filename_noext,
-		filename_noext,
-		current_title
+		'rg -lF --hidden --no-ignore-vcs %q | xargs -d "\n" sd -F %q %q',
+		wikilink_format(filename_noext),
+		wikilink_format(filename_noext),
+		wikilink_format(current_title)
 	)
 
 	local out = vim.fn.system(cmd)
@@ -227,6 +237,282 @@ function M.rename_note()
 	-- force zk indexing
 	require('zk').index({}, function() end)
 	logger:info('References updated')
+end
+
+---`get_title` returns the title for the note
+---
+---Notes:
+---	1. If the title isn't provided it will return nil
+---@param prompt string
+---@return string|nil title
+local function get_title(prompt)
+	local title = vim.fn.input({ prompt = prompt, completion = 'buffer', default = nil })
+	if nkl.string.is_empty(title) then
+		return nil
+	end
+
+	return nkl.string.title_case(title)
+end
+
+---@class nkl.second_brain.create_note_opts
+---@field dir string
+---@field prompt string
+---@field template string
+
+-- TODO: Docs
+---@param template string
+---@return nkl.second_brain.create_note_opts|nil
+local function create_note_opts(template)
+	---@type table<string, nkl.second_brain.create_note_opts>
+	local opts = {
+		ai = { dir = 'AI', prompt = '🤖 AI | Enter Title: ', template = 'ai-note.md' },
+		fn = { dir = 'Inbox', prompt = '💡FN | Enter Title: ', template = 'fleeting-note.md' },
+		ln = { dir = 'Sources', prompt = '🎭 LN | Enter Title: ', template = 'literature-note.md' },
+		pj = { dir = 'Projects', prompt = '🎯 PJ | Enter Title: ', template = 'project.md' },
+		pn = { dir = 'Zettelkasten', prompt = '🏆 PN | Enter Title: ', template = 'permanent-note.md' },
+	}
+
+	return opts[template] or nil
+end
+
+function M.create_note()
+	local logger = nkl.logger:new('󰗚  Second Brain Lib')
+	---@type snacks.picker.Item[]
+	local items = {}
+	for _, template in ipairs({ 'ai', 'fn', 'ln', 'pn', 'pj' }) do
+		table.insert(items, { text = template, value = template })
+	end
+
+	require('snacks').picker.pick({
+		layout = 'select',
+		title = '  Create new note ',
+		items = items,
+
+		confirm = function(picker, item)
+			picker:close()
+			if not item then
+				return
+			end
+
+			---@type string
+			local template = item.value
+			local opts = create_note_opts(template)
+			if opts == nil then
+				logger:error('Template opts not defined')
+				return
+			end
+
+			local title = get_title(opts.prompt)
+			if not title then
+				logger:error('Title is required')
+				return
+			end
+
+			-- Prefix the title using the template
+			if template ~= 'pn' then
+				title = template:upper() .. ' ' .. title
+			end
+
+			require('zk').new({ dir = opts.dir, template = opts.template, title = title })
+			logger:info(string.format('%s created successfully', title))
+		end,
+
+		format = function(item)
+			return {
+				{ item.text, 'Normal' },
+			}
+		end,
+	})
+end
+
+function M.toggle_status_tag()
+	local status_tags = {
+		'status/pending',
+		'status/wait',
+		'status/polish',
+		'status/connections',
+		'status/arrange',
+	}
+
+	local bufnr = vim.api.nvim_get_current_buf()
+	print(bufnr)
+	local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+
+	-- Find front matter boundaries (lines between the --- markers)
+	local front_start, front_end = nil, nil
+	for i, line in ipairs(lines) do
+		if line == '---' then
+			if not front_start then
+				front_start = i
+			else
+				front_end = i
+				break
+			end
+		end
+	end
+
+	if not front_start or not front_end then
+		logger:error('No YAML front matter found')
+		return
+	end
+
+	-- Scan front matter for a status tag
+	for i = front_start, front_end do
+		for j, tag in ipairs(status_tags) do
+			local pattern = vim.pesc(tag)
+			if lines[i]:find(pattern) then
+				-- Cycle to next status
+				local next = status_tags[(j % #status_tags) + 1]
+				lines[i] = lines[i]:gsub(pattern, next)
+				vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
+				logger:info('Toggled status: ' .. tag .. ' → ' .. next)
+				return
+			end
+		end
+	end
+
+	-- No status tag found — insert one after front_start (typically after the opening ---)
+	table.insert(lines, front_start + 1, 'tags: [' .. status_tags[1] .. ']')
+	vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
+	logger:info('Added status tag: ' .. status_tags[1])
+end
+
+--          ╭─────────────────────────────────────────────────────────╮
+--          │                         Journal                         │
+--          ╰─────────────────────────────────────────────────────────╯
+
+---Constants
+local JOURNAL_SESSION = ' second brain'
+local JOURNAL_DIR = 'Journal/daily'
+
+---Get the journal path, returning nil if second brain is not configured
+---@return string|nil
+local function get_journal_path()
+	local second_brain = M.get_second_brain_path()
+	if not second_brain then
+		return nil
+	end
+
+	return string.format('%s/%s', second_brain, JOURNAL_DIR)
+end
+
+---Open a journal file, handling both local and remote (tmux) cases
+---@param filename string The full path to the journal file
+local function open_journal_file(filename)
+	local journal_path = get_journal_path()
+	if not journal_path then
+		return
+	end
+
+	local full_path = string.format('%s/%s', journal_path, filename)
+
+	if M.is_second_brain_path() then
+		vim.cmd.edit(full_path)
+	elseif nkl.tmux.is_running() then
+		vim.fn.jobstart(
+			string.format(
+				'tmux send-keys -t %q :edit %s C-m && tmux switch-client -t %q',
+				JOURNAL_SESSION,
+				vim.fn.fnameescape(full_path),
+				JOURNAL_SESSION
+			),
+			{ detach = true }
+		)
+	else
+		vim.cmd.edit(full_path)
+	end
+end
+
+function M.journal_goto_yesterday()
+	local yesterday = os.date('%Y-%m-%d', os.time() - 86400)
+	open_journal_file(string.format('%s.md', yesterday))
+end
+
+function M.journal_goto_today()
+	local today = os.date('%Y-%m-%d', os.time())
+	open_journal_file(string.format('%s.md', today))
+end
+
+---Jump to a markdown section heading, centering the cursor.
+---Warns when the pattern is not found instead of failing silently.
+---@param pattern string Vim search pattern (e.g. '^## 🚧 In Progress')
+local function goto_section(pattern)
+	if vim.fn.search(pattern, 'wz') == 0 then
+		logger:warn('Section not found: ' .. pattern)
+		return
+	end
+	vim.cmd.normal('zz')
+end
+
+function M.journal_goto_agenda()
+	goto_section('🎒 Backlog')
+end
+
+function M.journal_goto_archive()
+	goto_section('🗃️ Archive')
+end
+
+function M.journal_goto_questions()
+	goto_section('## 🤔 Questions')
+end
+function M.projects_goto_notes()
+	goto_section('# 📚 Notes')
+end
+
+function M.goto_refile()
+	vim.cmd.edit(M.get_second_brain_path() .. '/Inbox/Refile.md')
+end
+
+local EXPLORE_BACKLOG_PATH = 'Projects/PJ Explore Backlog.md'
+
+---Open the PJ Explore Backlog file, handling both local and remote (tmux) cases.
+function M.goto_explore_backlog()
+	local second_brain = M.get_second_brain_path()
+	if not second_brain then
+		return
+	end
+
+	local full_path = string.format('%s/%s', second_brain, EXPLORE_BACKLOG_PATH)
+
+	if M.is_second_brain_path() then
+		vim.cmd.edit(vim.fn.fnameescape(full_path))
+	elseif nkl.tmux.is_running() then
+		vim.fn.jobstart(
+			string.format(
+				'tmux send-keys -t %q :edit %s C-m && tmux switch-client -t %q',
+				JOURNAL_SESSION,
+				vim.fn.fnameescape(full_path),
+				JOURNAL_SESSION
+			),
+			{ detach = true }
+		)
+	else
+		vim.cmd.edit(vim.fn.fnameescape(full_path))
+	end
+end
+
+---Ensure the PJ Explore Backlog file is open, then jump to a section in it.
+---@param pattern string Vim search pattern for the section heading
+local function explore_goto_section(pattern)
+	local bufname = vim.api.nvim_buf_get_name(0)
+	if not bufname:match('PJ Explore Backlog%.md$') then
+		M.goto_explore_backlog()
+		-- `edit` is synchronous locally, so the buffer is ready for search.
+		-- In the tmux-remote case the file opens in the other session; nothing to search here.
+		if not vim.api.nvim_buf_get_name(0):match('PJ Explore Backlog%.md$') then
+			return
+		end
+	end
+
+	goto_section(pattern)
+end
+
+function M.explore_goto_in_progress()
+	explore_goto_section('^## 🚧 In Progress')
+end
+
+function M.explore_goto_next()
+	explore_goto_section('^## 🔮 Next')
 end
 
 return M
