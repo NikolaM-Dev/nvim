@@ -5,6 +5,7 @@
 ---@field g nkl.lib.g
 ---@field key nkl.lib.key
 ---@field logger nkl.lib.logger
+---@field markdown_tags nkl.lib.markdown_tags
 ---@field opt nkl.lib.opt
 ---@field second_brain nkl.lib.second_brain
 ---@field sort nkl.lib.sort
