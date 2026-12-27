@@ -10,7 +10,7 @@ return {
 	{
 		'williamboman/mason.nvim',
 		opts = function(_, opts)
-			vim.list_extend(opts.ensure_installed, { 'clang-format', 'clangd', 'codelldb' })
+			vim.list_extend(opts.ensure_installed, { 'clang-format', 'clangd', 'codelldb', 'cpptools' })
 		end,
 	},
 	{
@@ -42,6 +42,11 @@ return {
 				id = 'codelldb',
 				type = 'executable',
 			}
+			opts.adapters.cppdbg = {
+				id = 'cppdbg',
+				type = 'executable',
+				command = 'OpenDebugAD7',
+			}
 
 			opts.configurations.c = {
 				{
@@ -52,6 +57,19 @@ return {
 					cwd = '${workspaceFolder}',
 					stopOnEntry = false,
 					preLaunchTask = 'build main.c',
+				},
+				{
+					name = ' Launch',
+					type = 'codelldb',
+					request = 'launch',
+					program = function()
+						return vim.fn.input(' Path to executable: ', vim.fn.getcwd() .. '/', 'file')
+					end,
+					cwd = '${workspaceFolder}',
+					stopAtBeginningOfMainSubprogram = false,
+					preLaunchTask = function()
+						return vim.fn.input(' `preLaunchTask`')
+					end,
 				},
 			}
 
