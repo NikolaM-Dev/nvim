@@ -2,12 +2,14 @@
 ---@class nkl.lib
 ---@field apply nkl.lib.apply
 ---@field conf nkl.lib.conf
+---@field formatters nkl.lib.formatters
 ---@field g nkl.lib.g
 ---@field key nkl.lib.key
 ---@field logger nkl.lib.logger
 ---@field markdown_tags nkl.lib.markdown_tags
 ---@field opt nkl.lib.opt
 ---@field second_brain nkl.lib.second_brain
+---@field selection nkl.lib.selection
 ---@field sort nkl.lib.sort
 ---@field string nkl.lib.string
 ---@field tmux nkl.lib.tmux
