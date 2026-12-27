@@ -11,7 +11,13 @@ return {
 		{
 			'<leader>xq',
 			function()
-				require('quicker').toggle()
+				local quicker = require('quicker')
+
+				if quicker.is_open() then
+					quicker.close()
+				else
+					vim.cmd('copen')
+				end
 			end,
 			desc = 'Toggle quickfix',
 		},
