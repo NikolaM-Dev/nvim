@@ -59,3 +59,28 @@ return {
 			}
 		end,
 	},
+
+	{
+		'kristijanhusak/vim-dadbod-completion',
+		desc = 'Database autocompletion powered by https://github.com/tpope/vim-dadbod',
+		enabled = true,
+
+		ft = { 'mysql', 'plsql', 'sql' },
+	},
+	{
+		'saghen/blink.cmp',
+
+		---@module 'blink-cmp'
+		---@type blink.cmp.Config
+		opts = {
+			sources = {
+				per_filetype = {
+					sql = { 'snippets', 'dadbod', 'buffer' },
+				},
+				providers = {
+					dadbod = { name = 'Dadbod', module = 'vim_dadbod_completion.blink' },
+				},
+			},
+		},
+	},
+}
