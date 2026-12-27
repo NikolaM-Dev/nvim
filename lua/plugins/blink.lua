@@ -57,6 +57,19 @@ return {
 
 		fuzzy = {
 			implementation = 'rust',
+			--- Snippets first, but only the ones that survive the trigger gate below.
+			--- NOTE: a Lua sort function disables the Rust sorter, sorting runs in Lua.
+			sorts = {
+				function(a, b)
+					local SNIPPET = 15 -- blink.cmp.types.CompletionItemKind.Snippet
+					local a_snip, b_snip = a.kind == SNIPPET, b.kind == SNIPPET
+					if a_snip ~= b_snip then
+						return a_snip
+					end
+				end,
+				'score',
+				'sort_text',
+			},
 			prebuilt_binaries = { ignore_version_mismatch = true },
 		},
 
@@ -99,7 +112,7 @@ return {
 
 		sources = {
 
-			default = { 'snippets', 'lsp', 'path', 'buffer', 'natdat' },
+			default = { 'snippets', 'lsp', 'path', 'buffer', 'natdat', 'dictionary' },
 
 			---@see https://cmp.saghen.dev/configuration/sources.html#providers
 			providers = {
@@ -116,6 +129,26 @@ return {
 
 				snippets = {
 					score_offset = 4,
+					opts = { use_label_description = true },
+					-- Only offer a snippet once its trigger is typed from the start.
+					-- Keeps fuzzy junk (e.g. "lrm" -> "#lorem") out of the top of the list.
+					transform_items = function(ctx, items)
+						-- manual trigger (C-space) means "browse", so no gate
+						if ctx.trigger.initial_kind == 'manual' then
+							return items
+						end
+
+						local keyword = ctx:get_keyword():lower()
+						if keyword == '' then
+							return items
+						end
+
+						return vim.tbl_filter(function(item)
+							-- strip leading non-word chars so `#lorem` and `@lazy` still match
+							local trigger = item.label:gsub('^[^%w]+', ''):lower()
+							return vim.startswith(trigger, keyword)
+						end, items)
+					end,
 				},
 			},
 		},
