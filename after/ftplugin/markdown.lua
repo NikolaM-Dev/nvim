@@ -32,6 +32,29 @@ bmap('ia', 'typescript', 'TypeScript')
 bmap('ia', 'ul', '-')
 bmap('ia', 'ure', 'you\'re')
 
+-- No auto-wrap in checkbox tasks (`- [ ]`, `- [x]`, `1. [ ]`), auto-wrap elsewhere.
+-- Keep textwidth at 80 so gq still works, only toggle the `t` flag.
+vim.opt_local.formatoptions:append('t')
+vim.api.nvim_create_autocmd(
+	{ 'BufEnter', 'CursorMoved', 'CursorMovedI', 'InsertEnter', 'TextChanged', 'TextChangedI' },
+	{
+		buffer = 0,
+		desc = 'Disable auto-wrap in markdown checkbox lines',
+		callback = function()
+			local line = vim.api.nvim_get_current_line()
+			local is_task = line:match('^%s*[%-%*%+]%s+%[.%]') ~= nil
+				or line:match('^%s*%d+[%)%.]%s+%[.%]') ~= nil
+				or line:match('^%s*>+%s*[%-%*%+]%s+%[.%]') ~= nil
+
+			if is_task then
+				vim.opt_local.formatoptions:remove('t')
+			else
+				vim.opt_local.formatoptions:append('t')
+			end
+		end,
+	}
+)
+
 -- -- Add the key mappings only for Markdown files in a zk notebook.
 -- if require('zk.util').notebook_root(vim.fn.expand('%:p')) ~= nil then
 -- 	local function map(...)
