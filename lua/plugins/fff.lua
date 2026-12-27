@@ -1,64 +1,58 @@
 ---@module 'lazy.types'
 ---@type LazySpec
 return {
-	'dmtrKovalenko/fff.nvim',
-	desc = 'Finally a Fast Fuzzy File Finder for neovim',
-	enabled = false,
-	lazy = false,
+	'dmtrkovalenko/fff.nvim',
 
 	build = function()
-		require('fff.download').download_or_build_binary()
+		-- No more need to cargo build!!!!
+		require('fff.download').download_binary()
 	end,
-
-	keys = {
-		-- stylua: ignore start
-		{ '<leader>ff', function() require('fff').find_files() end, desc = '[F][F]Files' },
-		-- stylua: ignore end
-	},
-
-	---@type table
+	lazy = false,
 	opts = {
 		lazy_sync = false,
-		max_threads = 10,
-		prompt = '   ',
-
-		layout = {
-			height = 0.85,
-			preview_position = 'right',
-			preview_size = 0.6,
-			prompt_position = 'top',
-			width = 0.85,
+		wrap_around = true,
+		max_threads = 16,
+		grep = {
+			trim_whitespace = true,
 		},
-		keymaps = {
-			close = '<Esc>',
-			select = '<CR>',
-			select_split = '<C-s>',
-			select_vsplit = '<C-v>',
-			select_tab = '<C-t>',
-			move_up = { '<Up>', '<C-p>' },
-			move_down = { '<Down>', '<C-n>' },
-			preview_scroll_up = '<C-u>',
-			preview_scroll_down = '<C-d>',
-			toggle_debug = '<F2>',
+		debug = {
+			-- enabled = true,
+			show_scores = true,
+		},
+		preview = {
+			chunk_size = 4096,
+		},
+		layout = {
+			prompt_position = 'top',
+			-- preview_size = 0.4, -- 40% of the window width
+		},
+		logging = {
+			enabled = true,
+			log_level = 'debug',
 		},
 	},
-
-	---@param opts table
-	config = function(_, opts)
-		require('fff').setup(opts)
-
-		vim.api.nvim_create_autocmd({
-			'BufDelete',
-			'BufEnter',
-			'BufNewFile',
-			'BufReadPost',
-			'BufWipeout',
-			'BufWritePost',
-			'FocusGained',
-		}, {
-			command = 'FFFScan',
-			desc = 'Index New Files',
-			group = nkl.augroup('index_new_files'),
-		})
-	end,
+	keys = {
+		{
+			'<leader>ff',
+			function()
+				require('fff').find_files()
+			end,
+			desc = 'Find files',
+		},
+		{
+			'<leader>sg',
+			function()
+				require('fff').live_grep()
+			end,
+			desc = 'Find files',
+		},
+		{
+			'<leader>sw',
+			function()
+				require('fff').live_grep_under_cursor()
+			end,
+			mode = { 'n', 'x' },
+			desc = 'Search current word / selection',
+		},
+	},
 }
