@@ -28,4 +28,24 @@ return {
 			opts.formatters_by_ft.typescript = { 'prettier' }
 		end,
 	},
+
+	{
+		'youyoumu/pretty-ts-errors.nvim',
+		desc = '🔴 Make TypeScript errors prettier and human-readable in Neovim 🎀 ',
+		enabled = true,
+		name = 'pretty-ts-errors.nvim',
+
+		keys = {
+			{ '<leader><leader>t', '', desc = ' TypeScript' },
+			{
+				'<leader><leader>tp',
+				function()
+					require('pretty-ts-errors').show_formatted_error()
+				end,
+				desc = '🎀 Show Formatted TS error',
+			},
+		},
+
+		config = true,
+	},
 }
