@@ -1,10 +1,3 @@
-function _G.custom_oil_winbar()
-	local path = vim.fn.expand('%')
-	path = path:gsub('oil://', '')
-
-	return vim.fn.fnamemodify(path, ':.')
-end
-
 ---@module 'lazy.types'
 ---@type LazySpec
 return {
@@ -95,4 +88,76 @@ return {
 			winbar = ' %#OilDir#󰝰 %#OilFile#%{v:lua.custom_oil_winbar()}',
 		},
 	},
+
+	---@param opts oil.SetupOpts
+	config = function(_, opts)
+		function _G.custom_oil_winbar()
+			local path = vim.fn.expand('%')
+			path = path:gsub('oil://', '')
+
+			return vim.fn.fnamemodify(path, ':.')
+		end
+
+		-- From https://github.com/chrisgrieser/.config/blob/main/nvim/lua/config/autocmds.lua
+		local function close_buffers()
+			local closedBuffers = {}
+			local allBufs = vim.fn.getbufinfo({ buflisted = 1 })
+
+			vim.iter(allBufs):each(function(buf)
+				if not vim.api.nvim_buf_is_valid(buf.bufnr) then
+					return
+				end
+
+				local stillExists = vim.uv.fs_stat(buf.name) ~= nil
+				local specialBuffer = vim.bo[buf.bufnr].buftype ~= ''
+				local newBuffer = buf.name == ''
+
+				if stillExists or specialBuffer or newBuffer then
+					return
+				end
+
+				table.insert(closedBuffers, vim.fs.basename(buf.name))
+				vim.api.nvim_buf_delete(buf.bufnr, { force = false })
+			end)
+			if #closedBuffers == 0 then
+				return
+			end
+
+			if #closedBuffers == 1 then
+				vim.notify(closedBuffers[1], nil, { title = 'Buffer closed', icon = '  ' })
+			else
+				local text = '- ' .. table.concat(closedBuffers, '\n- ')
+				vim.notify(text, nil, { title = 'Buffers closed', icon = '󰅗' })
+			end
+
+			-- If ending up in empty buffer, re-open the first oldfile that exists
+			vim.defer_fn(function()
+				if vim.api.nvim_buf_get_name(0) ~= '' then
+					return
+				end
+
+				for _, file in ipairs(vim.v.oldfiles) do
+					if vim.uv.fs_stat(file) and vim.fs.basename(file) ~= 'COMMIT_EDITMSG' then
+						vim.cmd.edit(file)
+						return
+					end
+				end
+			end, 1)
+		end
+
+		require('oil').setup(opts)
+
+		vim.api.nvim_create_autocmd('User', {
+			desc = 'Close non-existing buffers after Oil saves filesystem changes',
+			group = nkl.conf.augroup('close_non-existing_buffers_after_oil_save'),
+			pattern = 'OilActionsPost',
+			callback = function(args)
+				if args.data and args.data.err then
+					return
+				end
+
+				close_buffers()
+			end,
+		})
+	end,
 }
