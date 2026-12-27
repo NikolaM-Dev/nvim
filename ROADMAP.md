@@ -85,3 +85,5 @@ return {}
 ---
 
 ## 🗃️ Archive
+
+- [x] Use the local project prettier from `node_modules` to format Markdown files, and use the `prettier-sb` binary as fallback ➕ 2026-09-28 ✅ 2026-09-28
