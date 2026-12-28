@@ -72,18 +72,32 @@ map({ 'i', 'n' }, '<C-/>', function()
 	local row, col = unpack(vim.api.nvim_win_get_cursor(0))
 	local line = vim.api.nvim_get_current_line()
 	local cmt = vim.bo.commentstring:gsub('%%s', ''):match('^%s*(.-)%s*$')
+	if cmt == '' then
+		return
+	end
 
-	local commented = line:find('^%s*' .. vim.pesc(cmt))
-	if commented then
+	local indent = line:match('^%s*') or ''
+	local rest = line:sub(#indent + 1)
+	local inserted = cmt .. ' '
+	local pattern = '^' .. vim.pesc(cmt) .. '%s?'
+
+	if rest:find(pattern) then
 		-- Uncomment
-		local before = #line
-		line = line:gsub('^%s*' .. vim.pesc(cmt) .. '%s?', '', 1)
-		local after = #line
-		col = math.max(col - (before - after), 0)
+		line = indent .. rest:gsub(pattern, '', 1)
+		if col > #indent then
+			local shift = #inserted
+			if col >= #indent + shift then
+				col = col - shift
+			else
+				col = #indent
+			end
+		end
 	else
 		-- Comment
-		line = cmt .. ' ' .. line
-		col = col + #cmt + 1
+		line = indent .. inserted .. rest
+		if col >= #indent then
+			col = col + #inserted
+		end
 	end
 
 	vim.api.nvim_set_current_line(line)
