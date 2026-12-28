@@ -5,7 +5,7 @@ return {
 	desc = '⚡ TypeScript integration NeoVim deserves ⚡',
 	enabled = true,
 
-	ft = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
+	ft = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact', 'astro' },
 	cmd = { 'TSToolsAddMissingImports', 'TSToolsRemoveUnusedImports' },
 
 	keys = {
