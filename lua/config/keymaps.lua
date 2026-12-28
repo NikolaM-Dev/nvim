@@ -680,6 +680,47 @@ end
 
 vim.api.nvim_create_user_command('MoveCompletedToArchive', move_completed_to_archive, {})
 map('n', '<M-a>', '<cmd>MoveCompletedToArchive<cr>', { desc = ' Move completed task to archive subheading' })
+
+--          ╭─────────────────────────────────────────────────────────╮
+--          │                       Write Mode                        │
+--          ╰─────────────────────────────────────────────────────────╯
+
+local function is_md_window(winid)
+	local buf = vim.api.nvim_win_get_buf(winid)
+	local filename = vim.api.nvim_buf_get_name(buf)
+	return filename:match('%.md$') ~= nil
+end
+
+local function set_write_mode(winid, enabled)
+	local show_ui = not enabled
+	vim.api.nvim_set_option_value('number', show_ui, { scope = 'local', win = winid })
+	vim.api.nvim_set_option_value('relativenumber', show_ui, { scope = 'local', win = winid })
+	vim.api.nvim_set_option_value('signcolumn', show_ui and 'yes:2' or 'no', { scope = 'local', win = winid })
+end
+
+local function toggle_write_mode()
+	local winid = vim.api.nvim_get_current_win()
+
+	if not is_md_window(winid) then
+		vim.notify('✋ Write mode only available in .md files', vim.log.levels.WARN)
+		return
+	end
+
+	local current = vim.w[winid].write_mode_enabled or false
+	local next = not current
+	vim.w[winid].write_mode_enabled = next
+
+	set_write_mode(winid, next)
+
+	if next then
+		vim.notify('✍️  Write mode ENABLED (distraction-free)', vim.log.levels.INFO)
+	else
+		vim.notify('🖥️  Write mode DISABLED (normal UI)', vim.log.levels.INFO)
+	end
+end
+
+map('n', 'ttwm', toggle_write_mode)
+
 --          ╭─────────────────────────────────────────────────────────╮
 --          │                          tabs                           │
 --          ╭─────────────────────────────────────────────────────────╮
