@@ -520,6 +520,166 @@ map('v', '<leader><leader>t', function()
 	-- 5. Set the new text back into that exact range
 	vim.api.nvim_buf_set_text(0, s_row, s_col, e_row, e_col, new_lines)
 end, { desc = 'Title Case Selection' })
+
+local function set_checkbox_state(line, checked)
+	local prefix, state, suffix, rest = line:match('^(%s*[-*]%s%[)([ xX])(%]%s*)(.*)$')
+	if not prefix then
+		return line, false
+	end
+
+	local cleaned_rest = rest or ''
+	local new_state = checked and 'x' or ' '
+	return prefix .. new_state .. suffix .. cleaned_rest, true
+end
+
+local function toggle_done_suffix_line(line)
+	local suffix = '✅ ' .. vim.fn.strftime('%Y-%m-%d')
+	local pattern = '%s*✅ %d%d%d%d%-%d%d%-%d%d%s*$'
+
+	if line:find(pattern) then
+		local cleaned = line:gsub(pattern, '', 1)
+		cleaned = cleaned:gsub('%s*$', '')
+		local updated, touched = set_checkbox_state(cleaned, false)
+		return touched and updated or cleaned
+	end
+
+	local appended = line:gsub('%s*$', '') .. ' ' .. suffix
+	local updated, touched = set_checkbox_state(appended, true)
+	return touched and updated or appended
+end
+
+local function toggle_done_suffix()
+	local line = vim.api.nvim_get_current_line()
+	vim.api.nvim_set_current_line(toggle_done_suffix_line(line))
+end
+
+local function toggle_done_suffix_range(start_row, end_row)
+	local start_line = math.min(start_row, end_row)
+	local end_line = math.max(start_row, end_row)
+	local lines = vim.api.nvim_buf_get_lines(0, start_line - 1, end_line, false)
+
+	for idx, line in ipairs(lines) do
+		lines[idx] = toggle_done_suffix_line(line)
+	end
+
+	vim.api.nvim_buf_set_lines(0, start_line - 1, end_line, false, lines)
+end
+
+map('n', '<leader>td', toggle_done_suffix, { desc = 'Toggle done suffix with date' })
+map('x', '<leader>td', function()
+	toggle_done_suffix_range(vim.fn.line('\'<'), vim.fn.line('\'>'))
+end, { desc = 'Toggle done suffix with date' })
+
+local function move_completed_to_archive()
+	local bufnr = vim.api.nvim_get_current_buf()
+	local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+
+	-- Remove trailing blank lines
+	while #lines > 0 and lines[#lines]:match('^%s*$') do
+		table.remove(lines, #lines)
+	end
+
+	-- find Archive heading (supports optional emoji prefix like "## 📦 Archive")
+	local archive_idx = nil
+	for i, line in ipairs(lines) do
+		if line:match('^##%s+%S*%s*Archive') then
+			archive_idx = i
+			break
+		end
+	end
+
+	-- if Archive not found, append it
+	if not archive_idx then
+		table.insert(lines, '')
+		table.insert(lines, '## Archive')
+		archive_idx = #lines
+	end
+
+	-- Helper: get indentation level of a line
+	local function get_indent(line)
+		local spaces = line:match('^(%s*)')
+		return spaces and #spaces or 0
+	end
+
+	-- Helper: check if a task is completed
+	local function is_completed(line)
+		return line:match('^%s*%- %[[xX-]%]%s') ~= nil
+	end
+
+	-- collect completed tasks before the heading, tracking parent completion
+	local completed = {}
+	local kept_before = {}
+	local parent_stack = {} -- stack of {indent, completed} for parent tasks
+
+	for i = 1, archive_idx - 1 do
+		local l = lines[i]
+		local indent = get_indent(l)
+		local completed_task = is_completed(l)
+
+		-- Pop parents that are no longer ancestors (indent <= parent's indent)
+		while #parent_stack > 0 and parent_stack[#parent_stack].indent >= indent do
+			table.remove(parent_stack)
+		end
+
+		if l:match('^%s*%- %[') then
+			-- This is a task item
+			local parent_completed = true
+			for _, parent in ipairs(parent_stack) do
+				if not parent.completed then
+					parent_completed = false
+					break
+				end
+			end
+
+			if completed_task and parent_completed then
+				-- Only archive if this task and all parents are completed
+				table.insert(completed, l)
+			else
+				table.insert(kept_before, l)
+			end
+
+			-- Push this task onto parent stack for potential children
+			table.insert(parent_stack, { indent = indent, completed = completed_task })
+		else
+			-- Not a task, just keep it
+			table.insert(kept_before, l)
+		end
+	end
+
+	-- rebuild
+	local final = {}
+
+	-- keep content before Archive
+	for _, l in ipairs(kept_before) do
+		table.insert(final, l)
+	end
+
+	-- Archive heading
+	table.insert(final, lines[archive_idx])
+
+	-- always add one blank line immediately after the heading
+	table.insert(final, '')
+
+	-- insert completed tasks
+	for _, c in ipairs(completed) do
+		table.insert(final, c)
+	end
+
+	-- append lines after Archive
+	for i = archive_idx + 2, #lines do
+		table.insert(final, lines[i])
+	end
+
+	-- remove trailing blank lines (ensure no final empty line)
+	while #final > 0 and final[#final]:match('^%s*$') do
+		table.remove(final, #final)
+	end
+
+	vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, final)
+end
+
+vim.api.nvim_create_user_command('MoveCompletedToArchive', move_completed_to_archive, {})
+map('n', '<M-a>', '<cmd>MoveCompletedToArchive<cr>', { desc = ' Move completed task to archive subheading' })
 --          ╭─────────────────────────────────────────────────────────╮
 --          │                          tabs                           │
 --          ╭─────────────────────────────────────────────────────────╮
