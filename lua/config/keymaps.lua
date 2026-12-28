@@ -43,6 +43,7 @@ map('v', '??', 'y:h <C-R>"<cr>"', { desc = 'Show vim help' })
 map('v', '?/', 'y:/ <C-R>"<cr>"', { desc = 'Search across the buffer' })
 
 map('n', 'J', 'mzJ`z', { desc = 'Join lines keeping the cursor in it\'s position' })
+map('n', '<leader>xq', '<cmd>copen<cr>', { desc = 'Open [Q]uickfix' })
 
 -- TODO: Add `count` support
 map('n', 'p', function()
@@ -129,8 +130,8 @@ end, { desc = '[L]azy [D]ocker using Tmux' })
 map('v', '<', '<gv', { desc = 'Continuos Indent Left' })
 map('v', '>', '>gv', { desc = 'Continuos Indent Right' })
 
-map('n', '<C-n>', '<cmd>cnext<cr>', { desc = '[N]ext QFList' })
-map('n', '<C-p>', '<cmd>cprevious<cr>', { desc = '[P]revious QFList' })
+-- map('n', '<C-n>', '<cmd>cnext<cr>', { desc = '[N]ext QFList' })
+-- map('n', '<C-p>', '<cmd>cprevious<cr>', { desc = '[P]revious QFList' })
 
 map('n', '<C-q>', function()
 	-- Close gitsigns diffthis buffer
@@ -521,6 +522,76 @@ map('v', '<leader><leader>t', function()
 end, { desc = 'Title Case Selection' })
 --          ╭─────────────────────────────────────────────────────────╮
 --          │                          tabs                           │
+--          ╭─────────────────────────────────────────────────────────╮
+--          │                  Quickfix and Loclist                   │
+--          ╰─────────────────────────────────────────────────────────╯
+
+local function _has_qf()
+	return #vim.fn.getqflist() > 0
+end
+
+local function _has_loc()
+	return #vim.fn.getloclist(0) > 0
+end
+
+-- Return the current index (1‑based) inside the active list.
+-- If quickfix is active we read its idx, otherwise the loclist idx.
+local function _current_idx()
+	if _has_qf() then
+		return vim.fn.getqflist({ idx = 0 }).idx -- idx = 0 → give us the table entry
+	elseif _has_loc() then
+		return vim.fn.getloclist(0, { idx = 0 }).idx
+	end
+	return nil
+end
+
+local function qf_loc_next()
+	if _has_qf() then -- QUICKFIX is present
+		local count = #vim.fn.getqflist()
+		local idx = _current_idx()
+		if idx == count then -- already on the last entry -> wrap
+			vim.cmd('cfirst')
+		else
+			vim.cmd('cnext')
+		end
+	elseif _has_loc() then -- FALLBACK to location list
+		local count = #vim.fn.getloclist(0)
+		local idx = _current_idx()
+		if idx == count then
+			vim.cmd('lfirst')
+		else
+			vim.cmd('lnext')
+		end
+	else
+		vim.notify('No quickfix or location list', vim.log.levels.WARN)
+	end
+end
+
+local function qf_loc_prev()
+	if _has_qf() then
+		local idx = _current_idx()
+		if idx == 1 then -- at the very first entry -> wrap
+			vim.cmd('clast')
+		else
+			vim.cmd('cprev')
+		end
+	elseif _has_loc() then
+		local idx = _current_idx()
+		if idx == 1 then
+			vim.cmd('llast')
+		else
+			vim.cmd('lprev')
+		end
+	else
+		vim.notify('No quickfix or location list', vim.log.levels.WARN)
+	end
+end
+
+map('n', '<C-n>', qf_loc_next, { desc = ' Next qf/loc entry' })
+map('n', '<C-p>', qf_loc_prev, { desc = ' Prev qf/loc entry' })
+map('n', '[q', qf_loc_prev, { desc = ' Prev qf/loc entry' })
+map('n', ']q', qf_loc_next, { desc = ' Next qf/loc entry' })
+
 --          ╭─────────────────────────────────────────────────────────╮
 --          │                         Indent                          │
 --          ╰─────────────────────────────────────────────────────────╯
