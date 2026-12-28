@@ -54,7 +54,7 @@ return {
 					text = { inherit_defaults = true, 'natdat' },
 				},
 				providers = {
-					emmet = { name = 'natdat', module = 'blink.compat.source' },
+					natdat = { name = 'natdat', module = 'blink.compat.source' },
 				},
 			},
 		},
