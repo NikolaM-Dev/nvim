@@ -116,8 +116,10 @@ map({ 'i', 'n' }, '<C-/>', function()
 	vim.api.nvim_win_set_cursor(0, { row, col })
 end, { desc = 'Toggle Comment Line' })
 
-map('n', '<leader>li', '<cmd>LspInfo<cr>', { desc = ' [L]sp', '[I]nfo' })
-map('n', '<leader>lr', '<cmd>LspRestart<cr>', { desc = '[R]estart [L]sp' })
+map('n', '<leader>li', '<cmd>checkhealth vim.lsp<cr>', { desc = '  LSP Info' })
+map('n', '<leader>lr', '<cmd>lsp restart<cr>', { desc = '  LSP Restart' })
+
+map('n', '<leader>sR', '<cmd>restart<cr>', { desc = '󰑓 Restart' })
 
 map('n', '<C-s>', '<cmd>write<cr>', { desc = 'Write buffer' })
 map('n', '<leader><C-s>', '<cmd>wall<cr>', { desc = 'Write All changed buffers' })
