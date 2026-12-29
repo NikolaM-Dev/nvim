@@ -13,7 +13,7 @@ return {
 			opts.servers.tailwindcss = {
 				settings = {
 					tailwindCSS = {
-						classFunctions = { 'cva', 'cx' },
+						classFunctions = { 'cva', 'cx', 'cn' },
 					},
 				},
 			}
