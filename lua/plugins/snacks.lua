@@ -50,6 +50,10 @@ return {
 
 		-- zoom
 		{ 'ttz', function() Snacks.zen.zoom() end, desc = ' Toggle Zoom' },
+		{ '<M-Z>', function()
+			require("incline").toggle()
+			Snacks.zen.zoom()
+		end, desc = ' Toggle Zoom', mode= { 't', 'n'} },
 		-- stylua: ignore end
 	},
 
