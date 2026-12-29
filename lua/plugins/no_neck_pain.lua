@@ -8,17 +8,20 @@ return {
 	cmd = 'NoNeckPain',
 
 	keys = {
-		{ '<C-S-z>', '<cmd>NoNeckPain<cr>', desc = 'Toggle [Z]en [M]ode' },
+		{ '<M-z>', '<cmd>NoNeckPain<cr>', desc = 'Toggle [Z]en [M]ode' },
 		{ '<leader>zm', '<cmd>NoNeckPain<cr>', desc = 'Toggle [Z]en [M]ode' },
 	},
 
 	---@module 'no-neck-pain.config'
 	opts = {
-		width = 100,
+		-- TODO: Add docs
+		fallbackOnBufferDelete = false,
+		width = 110,
+
 		autocmds = {
 			enableOnTabEnter = true,
 			reloadOnColorSchemeChange = true,
-			skipEnteringNoNeckPainBuffer = true,
+			skipEnteringNoNeckPainBuffer = false,
 		},
 	},
 }
