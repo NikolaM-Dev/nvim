@@ -21,3 +21,14 @@ vim.g.clipboard = {
 vim.g.mapleader = ' '
 
 _G.nkl = require('lib')
+
+---@return boolean
+function _G.is_nnp_enabled()
+	---@diagnostic disable-next-line: undefined-field
+	local nnp = _G.NoNeckPain
+	if nnp == nil then
+		return false
+	end
+
+	return nnp and nnp.state and nnp.state.enabled
+end
