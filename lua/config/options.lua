@@ -73,10 +73,10 @@ end
 
 vim.filetype.add({
 	filename = {
-		['launch.json'] = 'jsonc',
-		['tasks.json'] = 'jsonc',
+		['.eslintrc.json'] = 'jsonc',
 	},
 	pattern = {
 		['[jt]sconfig.*.json'] = 'jsonc',
+		['.*/%.vscode/.*%.json'] = 'jsonc',
 	},
 })
