@@ -3,32 +3,43 @@ local logger = nkl.logger:new('Keymaps')
 
 map('n', '<C-q>', function()
 	-- Closes diffview
-	local diffview_buf = vim.api.nvim_get_current_buf()
-	if vim.bo[diffview_buf].filetype == 'DiffviewFiles' or vim.bo[diffview_buf].filetype == 'DiffviewFileHistory' then
+	local current_buf = vim.api.nvim_get_current_buf()
+	local filetype = vim.bo[current_buf].filetype
+
+	if filetype == 'DiffviewFiles' or filetype == 'DiffviewFileHistory' then
 		vim.cmd('DiffviewClose')
+		logger:info('Successfully closed Diffview tab')
 		return
 	end
 
 	if vim.wo.diff then
-		-- Closes diffview if I'm now focusing on it
 		for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+			-- Closes diffview
 			if vim.bo[buf].filetype == 'DiffviewFiles' or vim.bo[buf].filetype == 'DiffviewFileHistory' then
-				vim.notify('Diffview is open')
 				vim.cmd('DiffviewClose')
+				logger:info('Successfully closed Diffview tab')
 				return
 			end
 
 			-- Closes gitsigns diffthis
 			if vim.bo[buf].buftype == 'acwrite' and vim.api.nvim_buf_is_valid(buf) then
-				-- vim.cmd.bdelete(buf)
+				-- NOTE: diffoff before deleting the buffer is required for second-brain notes
+				if nkl.second_brain.is_second_brain_note() then
+					vim.cmd('diffoff')
+				end
 
-				vim.cmd('bd! ' .. buf)
+				local ok, err = pcall(vim.api.nvim_buf_delete, buf, { force = true })
+				if not ok then
+					logger:warn('Failed to close buffer: ' .. tostring(err))
+				end
+				logger:info('Successfully closed diffthis')
 				return
 			end
 		end
 	end
 
 	vim.cmd('quit')
+
 end, { desc = ' Quit' })
 
 -- TODO: :silent mkspell! %, to generate spell files
