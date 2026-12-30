@@ -8,11 +8,11 @@ return {
 		return {
 			-- stylua: ignore start
 			-- find
-			{ '<leader>ff', function() fzf.files() end, desc = ' Find Files' },
+			-- { '<leader>ff', function() fzf.files() end, desc = ' Find Files' },
 
 			-- search
-			{ '<leader>sg', function() fzf.live_grep() end, desc = ' Search Grep' },
-			{ '<leader>sw', function() fzf.grep_cword() end, desc = ' Search Word' },
+			-- { '<leader>sg', function() fzf.live_grep() end, desc = ' Search Grep' },
+			-- { '<leader>sw', function() fzf.grep_cword() end, desc = ' Search Word' },
 
 			-- git
 			{ '<leader>gS', function() fzf.git_stash() end, desc = ' Git Stash' },
@@ -99,5 +99,4 @@ return {
 			},
 		},
 	},
-	---@diagnostic enable: missing-fields
 }
