@@ -287,6 +287,7 @@ map('n', '<leader>fd', function()
 			if exit_code == 0 then
 				-- File moved to trash successfully
 				Snacks.notify.info('File deleted successfully: ' .. vim.fn.fnamemodify(current_filename, ':t'))
+				require('zk').index({}, function() end)
 
 				-- Check if the deleted file's buffer is the current one
 				local current_buffer_name = vim.fn.bufname('%')
@@ -315,6 +316,16 @@ map('n', '<leader>fd', function()
 		end
 	end)
 end, { desc = '[D]elete [File]' })
+
+local function open_project_data_note()
+	local cwd = vim.fn.getcwd()
+	local note_file = cwd .. '/ROADMAP.md'
+
+	vim.fn.mkdir(vim.fn.fnamemodify(note_file, ':h'), 'p')
+	vim.cmd('edit ' .. vim.fn.fnameescape(note_file))
+end
+
+map('n', '<leader>pn', open_project_data_note, { desc = '[P]roject [N]ote' })
 
 -- NOTE: To restart plugins
 -- map('n', '<leader>rr', function()
