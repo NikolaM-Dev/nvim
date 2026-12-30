@@ -702,6 +702,20 @@ end
 vim.api.nvim_create_user_command('MoveCompletedToArchive', move_completed_to_archive, {})
 map('n', '<M-a>', '<cmd>MoveCompletedToArchive<cr>', { desc = ' Move completed task to archive subheading' })
 
+map('n', 'ttwp', function()
+	local win = vim.api.nvim_get_current_win()
+	local wrap = not vim.wo[win].wrap
+	vim.wo[win].wrap = wrap
+
+	if wrap then
+		logger:info('Wrap enabled')
+	else
+		logger:warn('Wrap disabled')
+	end
+end, { desc = 'Toggle Wrap' })
+
+map('n', 'ttvl', '<cmd>ToggleUseVirtualLines<cr>', { desc = 'Toggle Virtual Lines' })
+
 --          ╭─────────────────────────────────────────────────────────╮
 --          │                       Write Mode                        │
 --          ╰─────────────────────────────────────────────────────────╯
