@@ -208,7 +208,13 @@ map(
 	{ desc = 'Search forword for the wonrd under the cursor without a whole-word match centralized' }
 )
 
-map({ 'i', 'n' }, '<esc>', '<cmd>noh<cr><esc>', { desc = 'Escape and clear hlsearch' })
+map({ 'i', 'n' }, '<esc>', function()
+	if vim.v.hlsearch == 1 then
+		vim.cmd('nohlsearch')
+	end
+
+	return '<Esc>'
+end, { expr = true, desc = '󱊷  Escape and clear hlsearch' })
 
 map('x', '<leader>sl', ':sort<cr>', { desc = '[S]ort [L]ines' })
 
