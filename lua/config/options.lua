@@ -23,6 +23,9 @@ vim.opt.diffopt:append('linematch:60') -- Better diff highlighting (smart line m
 vim.opt.diffopt:append('vertical') -- Vertical diff splits
 vim.opt.path:append('**') -- Search into subfolders with `gf`
 
+vim.opt.title = true
+vim.opt.winbar = '%t%( %M%)%( (%{expand("%:~:h")})%)%a (nvim)'
+
 vim.o.autoread = true -- Automatically read the file when changed outside of neovim
 vim.o.backup = false -- Create backup files
 vim.o.cursorline = true -- Highlight the text line of the cursor
@@ -46,7 +49,6 @@ vim.o.termguicolors = true -- True color support
 vim.o.timeoutlen = 200 -- time to wait for a mapped sequence to complete (in milliseconds)
 vim.o.undodir = vim.fn.stdpath('data') .. '/nvim/undodir' -- Undodir path
 vim.o.undofile = true -- Automatically saves undo history to an undo file when writing a buffer to a file, and restores undo history from the same file on buffer read.
-vim.o.winbar = '%=%m %t' -- The window bar is a bar that's shown at the top of every window with it enabled
 vim.o.winborder = 'rounded' -- Defines the default border style of floating windows
 vim.o.wrap = false -- Wrap lines
 vim.o.writebackup = false -- Don't back-up before overwriting
