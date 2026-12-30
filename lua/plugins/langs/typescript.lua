@@ -16,9 +16,8 @@ return {
 	{
 		'neovim/nvim-lspconfig',
 		opts = function(_, opts)
-			-- opts.servers.tsgo = {}
-			opts.servers.eslint = {}
-			opts.servers.ts_ls = {}
+			opts.servers.oxfmt = {}
+			opts.servers.oxlint = {}
 		end,
 	},
 	{
