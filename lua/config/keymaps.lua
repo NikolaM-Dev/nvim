@@ -717,6 +717,10 @@ map('n', 'ttwp', function()
 end, { desc = 'Toggle Wrap' })
 
 map('n', 'ttvl', '<cmd>ToggleUseVirtualLines<cr>', { desc = 'Toggle Virtual Lines' })
+map('i', '<F7>', '<Nop>', { desc = '  Use F8 to trigger soupwhisper' })
+map('i', '<F8>', '<Nop>', { desc = '  Use F8 to trigger soupwhisper' })
+map('i', '<C-n>', '<Nop>', { desc = '  Don\'t bother my while typing' })
+map('i', '<C-p>', '<Nop>', { desc = '  Don\'t bother my while typing' })
 
 --          ╭─────────────────────────────────────────────────────────╮
 --          │                       Write Mode                        │
