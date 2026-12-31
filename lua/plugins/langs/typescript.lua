@@ -20,13 +20,6 @@ return {
 			opts.servers.oxlint = {}
 		end,
 	},
-	{
-		'stevearc/conform.nvim',
-		opts = function(_, opts)
-			opts.formatters_by_ft.javascript = { 'prettier' }
-			opts.formatters_by_ft.typescript = { 'prettier' }
-		end,
-	},
 
 	{
 		'youyoumu/pretty-ts-errors.nvim',
