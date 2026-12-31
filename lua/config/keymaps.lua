@@ -210,8 +210,7 @@ end, { expr = true, desc = '󱊷  Escape and clear hlsearch' })
 
 map('x', '<leader>sl', ':sort<cr>', { desc = '[S]ort [L]ines' })
 
--- NOTE: Somethings is helpful
--- map({ 'n', 'v', 'o' }, '<C-z>', '<Nop>', { desc = 'Disable <C-z> suspend' })
+map({ 'n', 'v', 'o' }, '<C-z>', '<Nop>', { desc = 'Disable <C-z> suspend' })
 
 local use_virtual_lines = true
 vim.api.nvim_create_user_command('ToggleUseVirtualLines', function()
