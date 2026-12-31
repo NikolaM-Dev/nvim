@@ -10,7 +10,14 @@ return {
 	{
 		'williamboman/mason.nvim',
 		opts = function(_, opts)
-			vim.list_extend(opts.ensure_installed, { 'prettier' })
+			vim.list_extend(opts.ensure_installed, { 'oxfmt', 'oxlint', 'prettier' })
+		end,
+	},
+	{
+		'neovim/nvim-lspconfig',
+		opts = function(_, opts)
+			opts.servers.oxfmt = {}
+			opts.servers.oxlint = {}
 		end,
 	},
 	{
