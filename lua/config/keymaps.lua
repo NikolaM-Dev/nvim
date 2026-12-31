@@ -148,15 +148,6 @@ map('v', '>', '>gv', { desc = 'Continuos Indent Right' })
 -- map('n', '<C-n>', '<cmd>cnext<cr>', { desc = '[N]ext QFList' })
 -- map('n', '<C-p>', '<cmd>cprevious<cr>', { desc = '[P]revious QFList' })
 
-map('n', '<C-q>', function()
-	-- Close gitsigns diffthis buffer
-	if is_in_gitsigns_diffthis then
-		vim.cmd('wincmd p')
-		_G.is_in_gitsigns_diffthis = false
-	end
-
-	vim.cmd.quit()
-end, { desc = '[Q]uit' })
 map('i', '<C-q>', '<cmd>x<cr>', { desc = '[Q]uit' })
 map('n', '<leader><C-q>', ':wqall<cr>', { desc = 'Write and [Q]uit All Buffers' })
 map('n', '<backspace><C-q>', ':qall!<cr>', { desc = '[Q]uit All Buffers Forced' })
