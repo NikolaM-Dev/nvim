@@ -52,6 +52,7 @@ vim.o.undofile = true -- Automatically saves undo history to an undo file when w
 vim.o.winborder = 'rounded' -- Defines the default border style of floating windows
 vim.o.wrap = false -- Wrap lines
 vim.o.writebackup = false -- Don't back-up before overwriting
+vim.o.exrc = true
 
 vim.schedule(function()
 	vim.o.clipboard = 'unnamedplus' -- use system clipboard
