@@ -160,6 +160,7 @@ end, { desc = '[Q]uit' })
 map('i', '<C-q>', '<cmd>x<cr>', { desc = '[Q]uit' })
 map('n', '<leader><C-q>', ':wqall<cr>', { desc = 'Write and [Q]uit All Buffers' })
 map('n', '<backspace><C-q>', ':qall!<cr>', { desc = '[Q]uit All Buffers Forced' })
+map('n', '<leader>ge', '<cmd>edit<cr>', { desc = '󱈖 File Reload' })
 
 map('i', '!', '!<C-g>u', { desc = 'Add undo break after type !' })
 map('i', ',', ',<C-g>u', { desc = 'Add undo break after type ,' })
