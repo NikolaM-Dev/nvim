@@ -104,7 +104,7 @@ return {
 						return false
 					end
 					return id:match('^%d%d%d%d%d%d%d%dT%d%d%d%d%d%d$') ~= nil
-					end
+				end
 
 				---Fall back to the file birth time via `n-file-birth-time`.
 				---@param bufnr integer|nil
@@ -145,33 +145,13 @@ return {
 					return get_birth_id(note.bufnr)
 				end
 
-				-- Merge the buffer title into aliases without dropping existing ones.
-				---@param base string[]|nil
-				---@param title string|nil
-				---@return string[]
-				local function get_aliases(base, title)
-					local seen = {}
-					---@type string[]
-					local aliases = {}
-					for _, a in ipairs(base or {}) do
-						if a and a ~= '' and not seen[a] then
-							seen[a] = true
-							table.insert(aliases, a)
-						end
-					end
-					if title and title ~= '' and not seen[title] then
-						table.insert(aliases, 1, title)
-					end
-					return aliases
-				end
-
 				-- Preserve the original creation date instead of resetting it on every save.
 				local createdAt = note.metadata and note.metadata.createdAt
 					or string.format('[[%s]]', os.date('%Y-%m-%d'))
 
 				local frontMatter = {
 					id = get_id(),
-					aliases = get_aliases(note.aliases, current_title),
+					aliases = { current_title },
 					tags = note.tags or {},
 					createdAt = createdAt,
 					updatedAt = updatedAt,
