@@ -1,7 +1,7 @@
 return {
 	'monkoose/neocodeium',
 	desc = 'free AI completion plugin for neovim',
-	enabled = true,
+	enabled = false,
 
 	event = 'VeryLazy',
 
