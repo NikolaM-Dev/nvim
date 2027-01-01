@@ -16,7 +16,7 @@ return {
 	},
 
 	init = function()
-		vim.o.conceallevel = 2
+		-- vim.o.conceallevel = 2
 	end,
 
 	---@module 'obsidian'
