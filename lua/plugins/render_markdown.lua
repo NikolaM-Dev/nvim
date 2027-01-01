@@ -3,7 +3,7 @@
 return {
 	'MeanderingProgrammer/render-markdown.nvim',
 	desc = 'Plugin to improve viewing Markdown files in Neovim',
-	enabled = true,
+	enabled = false,
 
 	ft = { 'gitcomit', 'markdown', 'mdx' },
 
