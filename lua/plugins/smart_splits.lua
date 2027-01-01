@@ -1,12 +1,24 @@
+---@diagnostic disable: missing-fields
+---@module "smart-splits.config"
 ---@module 'lazy.types'
 ---@type LazySpec
 return {
-	'mrjones2014/smart-splits.nvim',
-	desc = '🧠 Smart, seamless, directional navigation and resizing of Neovim + terminal multiplexer splits. Supports Zellij, Tmux, Wezterm, and Kitty. Think about splits in terms of "up/down/left/right". ',
-	enabled = true,
+	'smart-splits-nvim/smart-splits.nvim',
+	desc = '🧠 Smart, seamless, directional navigation and resizing of Neovim + terminal multiplexer splits. Supports Zellij, Tmux, Wezterm, and Kitty. Think about splits in terms of "up/down/left/right".',
+	enabled = false,
+	lazy = false,
+
 	cond = function()
-		return not nkl.tmux.is_running()
+		return nkl.tmux.is_running()
 	end,
+
+	dependencies = {
+		{
+			'smart-splits-nvim/backend-tmux',
+			main = 'smart-splits-backend-tmux',
+			opts = { disable_nav_when_zoomed = false },
+		},
+	},
 
 	keys = {
 		-- stylua: ignore start
@@ -22,5 +34,12 @@ return {
 		-- stylua: ignore end
 	},
 
-	config = true,
+	---@type SmartSplitsSetupOpts
+	opts = {
+		mux = { backend = 'smart-splits-backend-tmux' },
+		move = { at_edge = 'wrap' },
+		resize = {
+			amount = 5,
+		},
+	},
 }
