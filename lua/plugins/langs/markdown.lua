@@ -36,6 +36,23 @@ return {
 		end,
 	},
 	{
+		'tadmccorkle/markdown.nvim',
+		desc = 'Configurable tools for working with Markdown in Neovim.',
+		enabled = false,
+
+		ft = { 'markdown' },
+
+		opts = {
+			mappings = {
+				inline_surround_toggle = 'sa', -- (string|boolean) toggle inline style
+				inline_surround_toggle_line = 'yss', -- (string|boolean) line-wise toggle inline style
+				link_add = false,
+				go_curr_heading = false,
+			},
+		},
+	},
+
+	{
 		'Gelio/cmp-natdat',
 		desc = 'nvim-cmp source to autocomplete natural dates and turm them into ISO dates',
 		enabled = true,
