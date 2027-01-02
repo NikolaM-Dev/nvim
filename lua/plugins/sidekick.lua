@@ -3,7 +3,7 @@
 return {
 	'folke/sidekick.nvim',
 	desc = 'Your Neovim AI sidekick',
-	enabled = true,
+	enabled = false,
 
 	keys = {
 		-- stylua: ignore start
